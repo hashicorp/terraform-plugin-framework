@@ -4,8 +4,8 @@
 package statestore
 
 import (
+	"crypto/rand"
 	"fmt"
-	"math/rand"
 	"os"
 	"os/user"
 	"time"
@@ -85,12 +85,11 @@ func WorkspaceAlreadyLockedDiagnostic(req LockRequest, existingLock LockInfo) di
 	)
 }
 
-var rngSource = rand.New(rand.NewSource(time.Now().UnixNano()))
-
 // generateLockID returns a random UUID string
 func generateLockID() string {
 	buf := make([]byte, 16)
-	rngSource.Read(buf)
+	// crypto/rand.Read always fills buf and never returns an error in Go 1.24+
+	_, _ = rand.Read(buf)
 
 	// The only error returned from this function is if the byte length isn't 16, so we can ignore it
 	id, _ := uuid.FormatUUID(buf)

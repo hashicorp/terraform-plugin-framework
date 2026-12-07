@@ -5,6 +5,8 @@ package basetypes
 
 import (
 	"context"
+	"math"
+	"math/big"
 	"strconv"
 	"testing"
 
@@ -66,8 +68,8 @@ var benchDiags diag.Diagnostics // Prevent compiler optimization
 func benchmarkSetTypeValidate(b *testing.B, elementCount int) {
 	elements := make([]tftypes.Value, 0, elementCount)
 
-	for idx := range elements {
-		elements[idx] = tftypes.NewValue(tftypes.String, strconv.Itoa(idx))
+	for idx := 0; idx < elementCount; idx++ {
+		elements = append(elements, tftypes.NewValue(tftypes.String, strconv.Itoa(idx)))
 	}
 
 	var diags diag.Diagnostics // Prevent compiler optimization
@@ -79,7 +81,7 @@ func benchmarkSetTypeValidate(b *testing.B, elementCount int) {
 		elements,
 	)
 	path := path.Root("test")
-	set := SetType{}
+	set := SetType{ElemType: StringType{}}
 
 	for n := 0; n < b.N; n++ {
 		diags = set.Validate(ctx, in, path)
@@ -112,10 +114,51 @@ func BenchmarkSetTypeValidate1000000(b *testing.B) {
 	benchmarkSetTypeValidate(b, 1000000)
 }
 
+var benchEqual bool // Prevent compiler optimization
+
+func benchmarkSetValueEqual(b *testing.B, elementCount int) {
+	elements := make([]attr.Value, 0, elementCount)
+
+	for idx := 0; idx < elementCount; idx++ {
+		elements = append(elements, NewStringValue(strconv.Itoa(idx)))
+	}
+
+	var equal bool // Prevent compiler optimization
+	set := NewSetValueMust(StringType{}, elements)
+	other := NewSetValueMust(StringType{}, elements)
+
+	for n := 0; n < b.N; n++ {
+		equal = set.Equal(other)
+	}
+
+	benchEqual = equal
+}
+
+func BenchmarkSetValueEqual10(b *testing.B) {
+	benchmarkSetValueEqual(b, 10)
+}
+
+func BenchmarkSetValueEqual100(b *testing.B) {
+	benchmarkSetValueEqual(b, 100)
+}
+
+func BenchmarkSetValueEqual1000(b *testing.B) {
+	benchmarkSetValueEqual(b, 1000)
+}
+
+func BenchmarkSetValueEqual10000(b *testing.B) {
+	benchmarkSetValueEqual(b, 10000)
+}
+
+func BenchmarkSetValueEqual100000(b *testing.B) {
+	benchmarkSetValueEqual(b, 100000)
+}
+
 func TestSetTypeValidate(t *testing.T) {
 	t.Parallel()
 
 	testCases := map[string]struct {
+		setType       SetType
 		in            tftypes.Value
 		expectedDiags diag.Diagnostics
 	}{
@@ -268,6 +311,45 @@ func TestSetTypeValidate(t *testing.T) {
 				),
 			},
 		},
+		"string-keyed-duplicate": {
+			setType: SetType{ElemType: StringType{}},
+			in: tftypes.NewValue(
+				tftypes.Set{
+					ElementType: tftypes.String,
+				},
+				[]tftypes.Value{
+					tftypes.NewValue(tftypes.String, "hello"),
+					tftypes.NewValue(tftypes.String, "world"),
+					tftypes.NewValue(tftypes.String, "hello"),
+				},
+			),
+			expectedDiags: diag.Diagnostics{
+				diag.NewAttributeErrorDiagnostic(
+					path.Root("test"),
+					"Duplicate Set Element",
+					"This attribute contains duplicate values of: tftypes.String<\"hello\">",
+				),
+			},
+		},
+		"number-signed-zero-duplicate": {
+			setType: SetType{ElemType: NumberType{}},
+			in: tftypes.NewValue(
+				tftypes.Set{
+					ElementType: tftypes.Number,
+				},
+				[]tftypes.Value{
+					tftypes.NewValue(tftypes.Number, new(big.Float).Neg(big.NewFloat(0))),
+					tftypes.NewValue(tftypes.Number, big.NewFloat(0)),
+				},
+			),
+			expectedDiags: diag.Diagnostics{
+				diag.NewAttributeErrorDiagnostic(
+					path.Root("test"),
+					"Duplicate Set Element",
+					"This attribute contains duplicate values of: tftypes.Number<\"0\">",
+				),
+			},
+		},
 		"wrong-value-type": {
 			in: tftypes.NewValue(tftypes.List{
 				ElementType: tftypes.String,
@@ -288,7 +370,7 @@ func TestSetTypeValidate(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			diags := SetType{}.Validate(context.Background(), testCase.in, path.Root("test"))
+			diags := testCase.setType.Validate(context.Background(), testCase.in, path.Root("test"))
 
 			if diff := cmp.Diff(diags, testCase.expectedDiags); diff != "" {
 				t.Errorf("Unexpected diagnostics (+got, -expected): %s", diff)
@@ -875,6 +957,51 @@ func TestSetValueEqual(t *testing.T) {
 			receiver: NewSetNull(StringType{}),
 			input:    SetValue{},
 			expected: false,
+		},
+		"number-signed-zero": {
+			receiver: NewSetValueMust(NumberType{}, []attr.Value{NewNumberValue(new(big.Float).Neg(big.NewFloat(0)))}),
+			input:    NewSetValueMust(NumberType{}, []attr.Value{NewNumberValue(big.NewFloat(0))}),
+			expected: true,
+		},
+		"float32-signed-zero": {
+			receiver: NewSetValueMust(Float32Type{}, []attr.Value{NewFloat32Value(float32(math.Copysign(0, -1)))}),
+			input:    NewSetValueMust(Float32Type{}, []attr.Value{NewFloat32Value(0)}),
+			expected: true,
+		},
+		"float64-signed-zero": {
+			receiver: NewSetValueMust(Float64Type{}, []attr.Value{NewFloat64Value(math.Copysign(0, -1))}),
+			input:    NewSetValueMust(Float64Type{}, []attr.Value{NewFloat64Value(0)}),
+			expected: true,
+		},
+		"object-with-nested-float64-signed-zero": {
+			receiver: NewSetValueMust(
+				ObjectType{AttrTypes: map[string]attr.Type{"number": Float64Type{}}},
+				[]attr.Value{
+					NewObjectValueMust(
+						map[string]attr.Type{"number": Float64Type{}},
+						map[string]attr.Value{"number": NewFloat64Value(math.Copysign(0, -1))},
+					),
+				},
+			),
+			input: NewSetValueMust(
+				ObjectType{AttrTypes: map[string]attr.Type{"number": Float64Type{}}},
+				[]attr.Value{
+					NewObjectValueMust(
+						map[string]attr.Type{"number": Float64Type{}},
+						map[string]attr.Value{"number": NewFloat64Value(0)},
+					),
+				},
+			),
+			expected: true,
+		},
+		"custom-type-string-differs-from-equal": {
+			receiver: NewSetValueMust(stringWithMetadataType{}, []attr.Value{
+				stringWithMetadataValue{StringValue: NewStringValue("hello"), metadata: "a"},
+			}),
+			input: NewSetValueMust(stringWithMetadataType{}, []attr.Value{
+				stringWithMetadataValue{StringValue: NewStringValue("hello"), metadata: "b"},
+			}),
+			expected: true,
 		},
 	}
 	for name, test := range tests {

@@ -1,0 +1,5 @@
+kind: BUG FIXES
+body: 'internal/fwserver: Fixed a spurious missing required attribute error when a list, map, or set contains an unknown object.'
+time: 2026-12-12T18:26:33.410766+11:00
+custom:
+    Issue: "1346"

@@ -1227,6 +1227,10 @@ func NestedAttributeObjectValidate(ctx context.Context, o fwschema.NestedAttribu
 		}
 	}
 
+	if req.AttributeConfig.IsUnknown() {
+		return
+	}
+
 	for nestedName, nestedAttr := range o.GetAttributes() {
 		nestedAttrReq := ValidateAttributeRequest{
 			AttributePath:           req.AttributePath.AtName(nestedName),

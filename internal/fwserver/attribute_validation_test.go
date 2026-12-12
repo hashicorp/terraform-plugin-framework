@@ -28,6 +28,9 @@ import (
 func TestAttributeValidate(t *testing.T) {
 	t.Parallel()
 
+	itemType := tftypes.Object{AttributeTypes: map[string]tftypes.Type{"name": tftypes.String}}
+	itemsType := tftypes.List{ElementType: itemType}
+
 	testCases := map[string]struct {
 		req  ValidateAttributeRequest
 		resp ValidateAttributeResponse
@@ -760,6 +763,47 @@ func TestAttributeValidate(t *testing.T) {
 				},
 			},
 			resp: ValidateAttributeResponse{},
+		},
+		"nested-attr-list-unknown-element": {
+			req: ValidateAttributeRequest{
+				AttributePath:           path.Root("items"),
+				AttributePathExpression: path.MatchRoot("items"),
+				Config: tfsdk.Config{
+					Raw: tftypes.NewValue(
+						tftypes.Object{AttributeTypes: map[string]tftypes.Type{"items": itemsType}},
+						map[string]tftypes.Value{
+							"items": tftypes.NewValue(itemsType, []tftypes.Value{
+								tftypes.NewValue(itemType, tftypes.UnknownValue),
+							}),
+						},
+					),
+					Schema: testschema.Schema{
+						Attributes: map[string]fwschema.Attribute{
+							"items": testschema.NestedAttribute{
+								Optional:    true,
+								NestingMode: fwschema.NestingModeList,
+								NestedObject: testschema.NestedAttributeObjectWithValidators{
+									Attributes: map[string]fwschema.Attribute{
+										"name": testschema.Attribute{Type: types.StringType, Required: true},
+									},
+									Validators: []validator.Object{
+										testvalidator.Object{
+											ValidateObjectMethod: func(ctx context.Context, req validator.ObjectRequest, resp *validator.ObjectResponse) {
+												if req.ConfigValue.IsUnknown() {
+													resp.Diagnostics.Append(testWarningDiagnostic1)
+												}
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			resp: ValidateAttributeResponse{
+				Diagnostics: diag.Diagnostics{testWarningDiagnostic1},
+			},
 		},
 		"nested-custom-attr-list-no-validation": {
 			req: ValidateAttributeRequest{

@@ -251,6 +251,23 @@ func SchemaTypeAtTerraformPath(ctx context.Context, s Schema, p *tftypes.Attribu
 	}
 }
 
+// SchemaContainsTerraformPath returns the error SchemaTypeAtTerraformPath
+// returns for the same path, or nil, without building the type at that path.
+func SchemaContainsTerraformPath(ctx context.Context, s Schema, p *tftypes.AttributePath) error {
+	rawType, remaining, err := tftypes.WalkAttributePath(s, p)
+
+	if err != nil {
+		return checkErrForDynamic(rawType, remaining, err)
+	}
+
+	switch rawType.(type) {
+	case attr.Type, Attribute, Block, NestedAttributeObject, NestedBlockObject, Schema, UnderlyingAttributes:
+		return nil
+	default:
+		return fmt.Errorf("got unexpected type %T", rawType)
+	}
+}
+
 // SchemaType is a helper function to perform base type handling using the
 // GetAttributes and GetBlocks methods.
 func SchemaType(s Schema) attr.Type {

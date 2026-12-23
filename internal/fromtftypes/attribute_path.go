@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/internal/fwschema"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -20,7 +21,19 @@ func AttributePath(ctx context.Context, tfType *tftypes.AttributePath, schema fw
 	for tfTypeStepIndex, tfTypeStep := range tfType.Steps() {
 		currentTfTypeSteps := tfType.Steps()[:tfTypeStepIndex+1]
 		currentTfTypePath := tftypes.NewAttributePathWithSteps(currentTfTypeSteps)
-		attrType, err := schema.TypeAtTerraformPath(ctx, currentTfTypePath)
+
+		var attrType attr.Type
+		var err error
+
+		// Only an ElementKeyValue (set element) step is converted using its
+		// type. Building the type of a nested attribute rebuilds the type of
+		// everything below it, so for the other steps only check that the path
+		// is in the schema, which returns the same errors.
+		if _, ok := tfTypeStep.(tftypes.ElementKeyValue); ok {
+			attrType, err = schema.TypeAtTerraformPath(ctx, currentTfTypePath)
+		} else {
+			err = fwschema.SchemaContainsTerraformPath(ctx, schema, currentTfTypePath)
+		}
 
 		if err != nil {
 			return path.Empty(), diag.Diagnostics{

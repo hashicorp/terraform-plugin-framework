@@ -1,0 +1,5 @@
+kind: ENHANCEMENTS
+body: 'all: Improved performance of path matching, and of validators that use path expressions, for schemas with deeply nested attributes'
+time: 2026-12-23T14:00:00.000000-05:00
+custom:
+    Issue: "1345"

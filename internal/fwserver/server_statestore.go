@@ -150,11 +150,12 @@ func (s *Server) StateStoreSchema(ctx context.Context, statestoreType string) (f
 		s.statestoreSchemas = make(map[string]fwschema.Schema)
 	}
 
-	s.statestoreSchemas[statestoreType] = schemaResp.Schema
+	cachedSchema := fwschema.WithCachedType(schemaResp.Schema)
+	s.statestoreSchemas[statestoreType] = cachedSchema
 
 	s.statestoreSchemasMutex.Unlock()
 
-	return schemaResp.Schema, diags
+	return cachedSchema, diags
 }
 
 // StateStoreSchemas returns a map of StateStore Schemas for the

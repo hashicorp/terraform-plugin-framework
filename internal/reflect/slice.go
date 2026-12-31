@@ -54,6 +54,8 @@ func reflectSlice(ctx context.Context, typ attr.Type, val tftypes.Value, target 
 		// we want an empty version of the slice
 		slice := reflect.MakeSlice(target.Type(), 0, len(values))
 
+		isSet := typ.TerraformType(ctx).Is(tftypes.Set{})
+
 		// go over each of the values passed in, create a Go value of the right
 		// type for them, and add it to our new slice
 		for pos, value := range values {
@@ -63,7 +65,7 @@ func reflectSlice(ctx context.Context, typ attr.Type, val tftypes.Value, target 
 			// update our path so we can have nice errors
 			valPath := path.AtListIndex(pos)
 
-			if typ.TerraformType(ctx).Is(tftypes.Set{}) {
+			if isSet {
 				attrVal, err := elemAttrType.ValueFromTerraform(ctx, value)
 
 				if err != nil {
@@ -228,6 +230,8 @@ func FromSlice(ctx context.Context, typ attr.Type, val reflect.Value, path path.
 	}
 
 	tfElems := make([]tftypes.Value, 0, val.Len())
+	isSet := tfType.Is(tftypes.Set{})
+
 	switch t := typ.(type) {
 	// List or Set
 	case attr.TypeWithElementType:
@@ -255,7 +259,7 @@ func FromSlice(ctx context.Context, typ attr.Type, val reflect.Value, path path.
 				return nil, append(diags, toTerraformValueErrorDiag(err, path))
 			}
 
-			if tfType.Is(tftypes.Set{}) {
+			if isSet {
 				valPath = path.AtSetValue(val)
 			}
 

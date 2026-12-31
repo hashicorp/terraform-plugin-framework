@@ -137,7 +137,10 @@ func getStructTags(ctx context.Context, typ reflect.Type, path path.Path) (map[s
 		tags[tag] = fieldIndexSequence
 	}
 
-	structTagsCache.Store(typ, tags)
+	if cached, loaded := structTagsCache.LoadOrStore(typ, tags); loaded {
+		//nolint:forcetypeassert // A concurrent caller cached the same struct type.
+		return cached.(map[string][]int), nil
+	}
 
 	return tags, nil
 }

@@ -39,11 +39,13 @@ func ValueSemanticEqualityMap(ctx context.Context, req ValueSemanticEqualityRequ
 		return
 	}
 
+	valueType := proposedNewValuable.String()
+
 	logging.FrameworkTrace(
 		ctx,
 		"Calling provider defined type-based SemanticEquals",
 		map[string]interface{}{
-			logging.KeyValueType: proposedNewValuable.String(),
+			logging.KeyValueType: valueType,
 		},
 	)
 
@@ -53,7 +55,7 @@ func ValueSemanticEqualityMap(ctx context.Context, req ValueSemanticEqualityRequ
 		ctx,
 		"Called provider defined type-based SemanticEquals",
 		map[string]interface{}{
-			logging.KeyValueType: proposedNewValuable.String(),
+			logging.KeyValueType: valueType,
 		},
 	)
 

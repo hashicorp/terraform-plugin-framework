@@ -87,12 +87,26 @@ func (diags Diagnostics) HasError() bool {
 
 // ErrorsCount returns the number of Diagnostic in Diagnostics that are SeverityError.
 func (diags Diagnostics) ErrorsCount() int {
-	return len(diags.Errors())
+	return diags.count(SeverityError)
 }
 
 // WarningsCount returns the number of Diagnostic in Diagnostics that are SeverityWarning.
 func (diags Diagnostics) WarningsCount() int {
-	return len(diags.Warnings())
+	return diags.count(SeverityWarning)
+}
+
+// count returns the number of Diagnostic in Diagnostics that match the given
+// severity without allocating a filtered collection.
+func (diags Diagnostics) count(severity Severity) int {
+	var count int
+
+	for _, d := range diags {
+		if severity == d.Severity() {
+			count++
+		}
+	}
+
+	return count
 }
 
 // Errors returns all the Diagnostic in Diagnostics that are SeverityError.

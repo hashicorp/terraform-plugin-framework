@@ -17,8 +17,10 @@ import (
 func AttributePath(ctx context.Context, tfType *tftypes.AttributePath, schema fwschema.Schema) (path.Path, diag.Diagnostics) {
 	fwPath := path.Empty()
 
-	for tfTypeStepIndex, tfTypeStep := range tfType.Steps() {
-		currentTfTypeSteps := tfType.Steps()[:tfTypeStepIndex+1]
+	steps := tfType.Steps()
+
+	for tfTypeStepIndex, tfTypeStep := range steps {
+		currentTfTypeSteps := steps[:tfTypeStepIndex+1]
 		currentTfTypePath := tftypes.NewAttributePathWithSteps(currentTfTypeSteps)
 		attrType, err := schema.TypeAtTerraformPath(ctx, currentTfTypePath)
 

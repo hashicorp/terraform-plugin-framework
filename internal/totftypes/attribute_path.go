@@ -14,7 +14,7 @@ import (
 
 // AttributePath returns the *tftypes.AttributePath equivalent of a path.Path.
 func AttributePath(ctx context.Context, fw path.Path) (*tftypes.AttributePath, diag.Diagnostics) {
-	var tfTypeSteps []tftypes.AttributePathStep
+	tfTypeSteps := make([]tftypes.AttributePathStep, 0, fw.Len())
 
 	for _, step := range fw.Steps() {
 		tfTypeStep, err := AttributePathStep(ctx, step)

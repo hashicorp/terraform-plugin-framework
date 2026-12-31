@@ -146,7 +146,7 @@ func FromMap(ctx context.Context, typ attr.TypeWithElementType, val reflect.Valu
 	}
 
 	elemType := typ.ElementType()
-	tfElems := map[string]tftypes.Value{}
+	tfElems := make(map[string]tftypes.Value, val.Len())
 	for _, key := range val.MapKeys() {
 		if key.Kind() != reflect.String {
 			err := fmt.Errorf("map keys must be strings, got %s", key.Type())

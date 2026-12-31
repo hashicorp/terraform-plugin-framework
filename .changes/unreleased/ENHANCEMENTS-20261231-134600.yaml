@@ -1,0 +1,5 @@
+kind: ENHANCEMENTS
+body: 'internal/fwschemadata: Improved performance of value semantic equality by formatting values once for trace logging.'
+time: 2026-12-31T13:46:00.000000-05:00
+custom:
+    Issue: "1354"

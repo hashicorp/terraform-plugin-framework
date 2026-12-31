@@ -342,8 +342,8 @@ func (m MapValue) String() string {
 	}
 
 	// We want the output to be consistent, so we sort the output by key
-	keys := make([]string, 0, len(m.Elements()))
-	for k := range m.Elements() {
+	keys := make([]string, 0, len(m.elements))
+	for k := range m.elements {
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
@@ -356,7 +356,7 @@ func (m MapValue) String() string {
 			res.WriteString(",")
 		}
 		//nolint:staticcheck
-		res.WriteString(fmt.Sprintf("%q:%s", k, m.Elements()[k].String()))
+		res.WriteString(fmt.Sprintf("%q:%s", k, m.elements[k].String()))
 	}
 	res.WriteString("}")
 

@@ -8,9 +8,15 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 )
+
+// structTagsCache caches successful getStructTags results by struct type.
+// Struct tags are immutable, so the cached map is safe to share across calls.
+// Callers must treat the returned map as read-only.
+var structTagsCache sync.Map
 
 // trueReflectValue returns the reflect.Value for `in` after derefencing all
 // the pointers and unwrapping all the interfaces. It's the concrete value
@@ -58,14 +64,19 @@ func commaSeparatedString(in []string) string {
 //   - Exported fields without a "tfsdk" tag
 //   - Exported fields with an invalid "tfsdk" tag (must be a valid Terraform identifier)
 func getStructTags(ctx context.Context, typ reflect.Type, path path.Path) (map[string][]int, error) { //nolint:unparam // False positive, ctx is used below.
-	tags := make(map[string][]int, 0)
-
 	if typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
 	}
 	if typ.Kind() != reflect.Struct {
 		return nil, fmt.Errorf("%s: can't get struct tags of %s, is not a struct", path, typ)
 	}
+
+	if cached, ok := structTagsCache.Load(typ); ok {
+		//nolint:forcetypeassert // The cache only contains map[string][]int values.
+		return cached.(map[string][]int), nil
+	}
+
+	tags := make(map[string][]int, typ.NumField())
 
 	for i := 0; i < typ.NumField(); i++ {
 		field := typ.Field(i)
@@ -125,6 +136,8 @@ func getStructTags(ctx context.Context, typ reflect.Type, path path.Path) (map[s
 
 		tags[tag] = fieldIndexSequence
 	}
+
+	structTagsCache.Store(typ, tags)
 
 	return tags, nil
 }

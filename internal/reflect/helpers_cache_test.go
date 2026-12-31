@@ -37,6 +37,13 @@ func TestGetStructTagsCache(t *testing.T) {
 	if !reflect.DeepEqual(first, second) {
 		t.Fatalf("expected cached tags to match: first %v, second %v", first, second)
 	}
+
+	firstPointer := reflect.ValueOf(first).Pointer()
+	secondPointer := reflect.ValueOf(second).Pointer()
+
+	if firstPointer != secondPointer {
+		t.Fatalf("expected cached tags to reuse the same map: first %x, second %x", firstPointer, secondPointer)
+	}
 }
 
 func TestGetStructTagsCacheSkipsErrors(t *testing.T) {

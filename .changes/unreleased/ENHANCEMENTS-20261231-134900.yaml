@@ -1,0 +1,5 @@
+kind: ENHANCEMENTS
+body: 'all: Reduced allocations during schema, path, and type conversion.'
+time: 2026-12-31T13:49:00.000000-05:00
+custom:
+    Issue: "1357"

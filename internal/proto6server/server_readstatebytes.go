@@ -76,8 +76,8 @@ func (s *Server) ReadStateBytes(ctx context.Context, proto6Req *tfprotov6.ReadSt
 	rangeStart := 0
 
 	fwResp.Chunks = func(yield func(tfprotov6.ReadStateByteChunk) bool) {
-		for {
-			readBytes := make([]byte, chunkSize)
+		for reader.Len() > 0 {
+			readBytes := make([]byte, min(chunkSize, reader.Len()))
 			byteCount, err := reader.Read(readBytes)
 			if err != nil && !errors.Is(err, io.EOF) {
 				chunkWithDiag := tfprotov6.ReadStateByteChunk{

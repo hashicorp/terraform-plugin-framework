@@ -1,0 +1,5 @@
+kind: ENHANCEMENTS
+body: 'diag, internal/proto6server: Reduced allocations when counting diagnostics and streaming state chunks.'
+time: 2026-12-31T13:51:00.000000-05:00
+custom:
+    Issue: "1359"

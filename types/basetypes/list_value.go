@@ -334,7 +334,7 @@ func (l ListValue) String() string {
 	var res strings.Builder
 
 	res.WriteString("[")
-	for i, e := range l.Elements() {
+	for i, e := range l.elements {
 		if i != 0 {
 			res.WriteString(",")
 		}

@@ -387,8 +387,10 @@ func (o ObjectValue) String() string {
 		if i != 0 {
 			res.WriteString(",")
 		}
-		//nolint:staticcheck
-		res.WriteString(fmt.Sprintf(`"%s":%s`, k, o.attributes[k].String()))
+		res.WriteByte('"')
+		res.WriteString(k)
+		res.WriteString(`":`)
+		res.WriteString(o.attributes[k].String())
 	}
 	res.WriteString("}")
 

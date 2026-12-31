@@ -306,7 +306,7 @@ func (s SetValue) Equal(o attr.Value) bool {
 }
 
 func (s SetValue) contains(v attr.Value) bool {
-	for _, elem := range s.Elements() {
+	for _, elem := range s.elements {
 		if elem.Equal(v) {
 			return true
 		}
@@ -342,7 +342,7 @@ func (s SetValue) String() string {
 	var res strings.Builder
 
 	res.WriteString("[")
-	for i, e := range s.Elements() {
+	for i, e := range s.elements {
 		if i != 0 {
 			res.WriteString(",")
 		}

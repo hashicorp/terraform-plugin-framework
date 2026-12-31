@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -349,14 +350,17 @@ func (m MapValue) String() string {
 	sort.Strings(keys)
 
 	var res strings.Builder
+	var quotedKey []byte
 
 	res.WriteString("{")
 	for i, k := range keys {
 		if i != 0 {
 			res.WriteString(",")
 		}
-		//nolint:staticcheck
-		res.WriteString(fmt.Sprintf("%q:%s", k, m.elements[k].String()))
+		quotedKey = strconv.AppendQuote(quotedKey[:0], k)
+		res.Write(quotedKey)
+		res.WriteByte(':')
+		res.WriteString(m.elements[k].String())
 	}
 	res.WriteString("}")
 

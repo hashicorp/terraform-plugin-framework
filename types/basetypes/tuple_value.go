@@ -216,14 +216,18 @@ func (v TupleValue) String() string {
 		return attr.NullValueString
 	}
 
-	elements := v.Elements()
-	valueStrings := make([]string, len(elements))
+	var res strings.Builder
 
-	for i, element := range elements {
-		valueStrings[i] = element.String()
+	res.WriteByte('[')
+	for i, element := range v.elements {
+		if i != 0 {
+			res.WriteByte(',')
+		}
+		res.WriteString(element.String())
 	}
+	res.WriteByte(']')
 
-	return "[" + strings.Join(valueStrings, ",") + "]"
+	return res.String()
 }
 
 // Type returns a TupleType with the elements types for the Tuple.

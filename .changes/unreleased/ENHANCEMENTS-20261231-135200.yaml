@@ -1,5 +1,5 @@
 kind: ENHANCEMENTS
-body: 'types/basetypes: Improved performance of ObjectValue.String and MapValue.String by avoiding defensive copies.'
+body: 'types/basetypes: Reduced allocations in collection and object string formatting and SetValue.Equal.'
 time: 2026-12-31T13:52:00.000000-05:00
 custom:
     Issue: "1360"

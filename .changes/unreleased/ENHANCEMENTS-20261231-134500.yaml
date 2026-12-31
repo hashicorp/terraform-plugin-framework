@@ -1,0 +1,5 @@
+kind: ENHANCEMENTS
+body: 'internal/reflect: Improved performance of number reflection by avoiding construction of error diagnostics on successful conversions.'
+time: 2026-12-31T13:45:00.000000-05:00
+custom:
+    Issue: "1353"

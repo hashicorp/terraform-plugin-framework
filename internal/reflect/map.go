@@ -158,7 +158,9 @@ func FromMap(ctx context.Context, typ attr.TypeWithElementType, val reflect.Valu
 			return nil, diags
 		}
 
-		mapKeyPath := path.AtMapKey(key.String())
+		keyString := key.String()
+
+		mapKeyPath := path.AtMapKey(keyString)
 
 		// If the element implements xattr.ValidateableAttribute, or xattr.TypeWithValidate,
 		// and the element does not validate then diagnostics will be added here and returned
@@ -202,7 +204,7 @@ func FromMap(ctx context.Context, typ attr.TypeWithElementType, val reflect.Valu
 			}
 		}
 
-		tfElems[key.String()] = tfVal
+		tfElems[keyString] = tfVal
 	}
 
 	err := tftypes.ValidateValue(tfType, tfElems)

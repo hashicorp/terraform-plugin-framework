@@ -138,10 +138,12 @@ func ValueSemanticEqualitySetElements(ctx context.Context, req ValueSemanticEqua
 		// Ensure new value always contains all of proposed new value
 		newValueElements[idx] = proposedNewValueElement
 
+		elementPath := req.Path.AtSetValue(proposedNewValueElement)
+
 		// Loop through all prior value elements and see if there are any semantically equal elements
 		for pIdx, priorValueElement := range priorValueElements {
 			elementReq := ValueSemanticEqualityRequest{
-				Path:             req.Path.AtSetValue(proposedNewValueElement),
+				Path:             elementPath,
 				PriorValue:       priorValueElement,
 				ProposedNewValue: proposedNewValueElement,
 			}

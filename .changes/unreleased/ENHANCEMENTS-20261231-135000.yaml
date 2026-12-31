@@ -1,0 +1,5 @@
+kind: ENHANCEMENTS
+body: 'internal/fwserver: Improved performance of resource operations by caching schema attribute types.'
+time: 2026-12-31T13:50:00.000000-05:00
+custom:
+    Issue: "1358"

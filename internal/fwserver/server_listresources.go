@@ -168,11 +168,12 @@ func (s *Server) ListResourceSchema(ctx context.Context, typeName string) (fwsch
 		s.listResourceSchemas = make(map[string]fwschema.Schema)
 	}
 
-	s.listResourceSchemas[typeName] = schemaResp.Schema
+	cachedSchema := fwschema.WithCachedType(schemaResp.Schema)
+	s.listResourceSchemas[typeName] = cachedSchema
 
 	s.listResourceSchemasMutex.Unlock()
 
-	return schemaResp.Schema, diags
+	return cachedSchema, diags
 }
 
 // ListResourceSchemas returns a map of ListResource Schemas for the

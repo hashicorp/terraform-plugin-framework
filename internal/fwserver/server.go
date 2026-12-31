@@ -425,11 +425,12 @@ func (s *Server) DataSourceSchema(ctx context.Context, typeName string) (fwschem
 		s.dataSourceSchemas = make(map[string]fwschema.Schema)
 	}
 
-	s.dataSourceSchemas[typeName] = schemaResp.Schema
+	cachedSchema := fwschema.WithCachedType(schemaResp.Schema)
+	s.dataSourceSchemas[typeName] = cachedSchema
 
 	s.dataSourceSchemasMutex.Unlock()
 
-	return schemaResp.Schema, diags
+	return cachedSchema, diags
 }
 
 // DataSourceSchemas returns a map of DataSource Schemas for the
@@ -754,11 +755,12 @@ func (s *Server) ResourceSchema(ctx context.Context, typeName string) (fwschema.
 		s.resourceSchemas = make(map[string]fwschema.Schema)
 	}
 
-	s.resourceSchemas[typeName] = schemaResp.Schema
+	cachedSchema := fwschema.WithCachedType(schemaResp.Schema)
+	s.resourceSchemas[typeName] = cachedSchema
 
 	s.resourceSchemasMutex.Unlock()
 
-	return schemaResp.Schema, diags
+	return cachedSchema, diags
 }
 
 // ResourceSchemas returns a map of Resource Schemas for the
@@ -855,10 +857,11 @@ func (s *Server) ResourceIdentitySchema(ctx context.Context, typeName string) (f
 		s.resourceIdentitySchemas = make(map[string]fwschema.Schema)
 	}
 
-	s.resourceIdentitySchemas[typeName] = identitySchemaResp.IdentitySchema
+	cachedSchema := fwschema.WithCachedType(identitySchemaResp.IdentitySchema)
+	s.resourceIdentitySchemas[typeName] = cachedSchema
 	s.resourceIdentitySchemasMutex.Unlock()
 
-	return identitySchemaResp.IdentitySchema, diags
+	return cachedSchema, diags
 }
 
 // ResourceIdentitySchemas returns a map of Resource Identity Schemas for the

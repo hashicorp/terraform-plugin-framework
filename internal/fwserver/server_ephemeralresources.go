@@ -151,11 +151,12 @@ func (s *Server) EphemeralResourceSchema(ctx context.Context, typeName string) (
 		s.ephemeralResourceSchemas = make(map[string]fwschema.Schema)
 	}
 
-	s.ephemeralResourceSchemas[typeName] = schemaResp.Schema
+	cachedSchema := fwschema.WithCachedType(schemaResp.Schema)
+	s.ephemeralResourceSchemas[typeName] = cachedSchema
 
 	s.ephemeralResourceSchemasMutex.Unlock()
 
-	return schemaResp.Schema, diags
+	return cachedSchema, diags
 }
 
 // EphemeralResourceSchemas returns a map of EphemeralResource Schemas for the

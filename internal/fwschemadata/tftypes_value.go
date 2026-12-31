@@ -29,7 +29,7 @@ func CreateParentTerraformValue(_ context.Context, parentPath path.Path, parentT
 	case tftypes.Map:
 		parentValue = tftypes.NewValue(parentType, map[string]tftypes.Value{})
 	case tftypes.Object:
-		vals := map[string]tftypes.Value{}
+		vals := make(map[string]tftypes.Value, len(parentType.AttributeTypes))
 
 		for name, t := range parentType.AttributeTypes {
 			vals[name] = tftypes.NewValue(t, childValue)
@@ -37,7 +37,7 @@ func CreateParentTerraformValue(_ context.Context, parentPath path.Path, parentT
 
 		parentValue = tftypes.NewValue(parentType, vals)
 	case tftypes.Tuple:
-		vals := []tftypes.Value{}
+		vals := make([]tftypes.Value, 0, len(parentType.ElementTypes))
 
 		for _, elementType := range parentType.ElementTypes {
 			vals = append(vals, tftypes.NewValue(elementType, childValue))

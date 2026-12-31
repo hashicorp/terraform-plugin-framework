@@ -56,7 +56,7 @@ func (o ObjectType) AttributeTypes() map[string]attr.Type {
 // will use this to translate the AttributeType to something Terraform
 // can understand.
 func (o ObjectType) TerraformType(ctx context.Context) tftypes.Type {
-	attributeTypes := map[string]tftypes.Type{}
+	attributeTypes := make(map[string]tftypes.Type, len(o.AttrTypes))
 	for k, v := range o.AttrTypes {
 		attributeTypes[k] = v.TerraformType(ctx)
 	}
@@ -81,13 +81,13 @@ func (o ObjectType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (a
 	if in.IsNull() {
 		return NewObjectNull(o.AttrTypes), nil
 	}
-	attributes := map[string]attr.Value{}
-
 	val := map[string]tftypes.Value{}
 	err := in.As(&val)
 	if err != nil {
 		return nil, err
 	}
+
+	attributes := make(map[string]attr.Value, len(val))
 
 	for k, v := range val {
 		a, err := o.AttrTypes[k].ValueFromTerraform(ctx, v)

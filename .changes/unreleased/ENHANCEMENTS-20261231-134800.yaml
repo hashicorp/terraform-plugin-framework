@@ -1,0 +1,5 @@
+kind: ENHANCEMENTS
+body: 'internal/reflect: Improved performance of struct tag parsing by caching successful results by struct type.'
+time: 2026-12-31T13:48:00.000000-05:00
+custom:
+    Issue: "1356"

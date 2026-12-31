@@ -254,13 +254,15 @@ func SchemaTypeAtTerraformPath(ctx context.Context, s Schema, p *tftypes.Attribu
 // SchemaType is a helper function to perform base type handling using the
 // GetAttributes and GetBlocks methods.
 func SchemaType(s Schema) attr.Type {
-	attrTypes := map[string]attr.Type{}
+	attrs := s.GetAttributes()
+	blocks := s.GetBlocks()
+	attrTypes := make(map[string]attr.Type, len(attrs)+len(blocks))
 
-	for name, attr := range s.GetAttributes() {
+	for name, attr := range attrs {
 		attrTypes[name] = attr.GetType()
 	}
 
-	for name, block := range s.GetBlocks() {
+	for name, block := range blocks {
 		attrTypes[name] = block.Type()
 	}
 
